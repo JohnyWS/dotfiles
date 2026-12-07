@@ -43,3 +43,22 @@ Authentication and signing are intentionally separated:
 - SSH authentication should come from the 1Password-backed SSH agent.
 - Git signing should use a separate SSH public key configured as `user.signingkey`.
 - No private keys or identity files are stored in this repository.
+
+## Jujutsu (jj)
+
+Use jj 0.48.0 or newer. The managed config leaves local rewrites unsigned and
+signs your unsigned, mutable commits selected for publication by `jj git push`.
+
+- **Windows:** jj uses the configured native 1Password SSH signing program.
+- **WSL:** keep Linux-heavy checkouts on the WSL filesystem and use Linux-native
+  jj. Follow [1Password's WSL setup][1password-wsl] and make sure
+  `command -v op-ssh-sign-wsl.exe` succeeds before running `chezmoi apply`.
+  If no `SSH_AUTH_SOCK` is set, the WSL host config uses that helper directly.
+  If the helper is unavailable or the shell already has an agent socket, jj
+  keeps its default OpenSSH signer. The Windows helper is not selected in
+  Docker or Podman containers.
+
+SSH transport authentication is separate from commit signing. This jj setup
+does not change Git transport settings or which signer Git invokes.
+
+[1password-wsl]: https://www.1password.dev/ssh/integrations/wsl

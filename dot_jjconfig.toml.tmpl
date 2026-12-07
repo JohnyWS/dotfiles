@@ -1,22 +1,28 @@
 # jj (Jujutsu) user config. jj reads none of git's config, so identity,
 # signing and line endings are restated here. Intent: #identity-switching #commit-signing
 [user]
-name = "{{ .name }}"
-email = "{{ .email }}"
+name = {{ .name | toJson }}
+email = {{ .email | toJson }}
 
 [git]
 colocate = true
+
+[revsets]
 # Sign at push, not on every rewrite: jj rewrites constantly and each signature
-# is a 1Password approval. jj 0.46 name; 0.47.1 migrates it to revsets.git-sign-on-push.
-sign-on-push = true
+# can require a 1Password approval.
+git-sign-on-push = "~signed() & mine()"
 
 [signing]
 behavior = "drop"
 backend = "ssh"
-key = "{{ .gitconfig.signingKey }}"
+key = {{ .gitconfig.signingKey | trimPrefix "key::" | toJson }}
 backends.ssh.allowed-signers = "~/.config/git/allowed_signers"
-{{- if .gitconfig.windowsSshSignProgram }}
-backends.ssh.program = '{{ .gitconfig.windowsSshSignProgram }}'
+{{- if and (eq .chezmoi.os "windows") .gitconfig.windowsSshSignProgram }}
+backends.ssh.program = {{ .gitconfig.windowsSshSignProgram | toJson }}
+{{- else if and (eq .chezmoi.os "linux") (env "WSL_DISTRO_NAME") (not (env "SSH_AUTH_SOCK")) (not (stat "/.dockerenv")) (not (stat "/run/.containerenv")) }}
+{{- with lookPath "op-ssh-sign-wsl.exe" }}
+backends.ssh.program = {{ . | toJson }}
+{{- end }}
 {{- end }}
 
 [working-copy]
@@ -28,11 +34,14 @@ eol-conversion = "{{ if eq .chezmoi.os "windows" }}input-output{{ else }}input{{
 HEAD = "@"
 {{- if .privateRepoRoot }}
 {{- $root := .privateRepoRoot }}
+{{- if and (eq .chezmoi.os "windows") (regexMatch "^[A-Za-z]:" $root) }}
+{{- $root = printf "%s%s" (upper (substr 0 1 $root)) (substr 1 (len $root) $root) }}
+{{- end }}
 
 [[--scope]]
 # jj matches this prefix case-sensitively against the on-disk path, so the
 # drive letter is upper-cased (privateRepoRoot is usually typed in lower case).
---when.repositories = ['{{ upper (substr 0 1 $root) }}{{ substr 1 (len $root) $root }}']
+--when.repositories = [{{ $root | toJson }}]
 [--scope.user]
-email = "{{ .privateEmail }}"
+email = {{ .privateEmail | toJson }}
 {{- end }}
