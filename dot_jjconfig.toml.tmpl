@@ -1,0 +1,48 @@
+# jj (Jujutsu) user config. jj reads none of git's config, so identity,
+# signing and line endings are restated here. Intent: #identity-switching #commit-signing
+[user]
+name = {{ .name | toJson }}
+email = {{ .email | toJson }}
+
+[git]
+colocate = true
+
+[revsets]
+# Sign at push, not on every rewrite: jj rewrites constantly and each signature
+# can require a 1Password approval.
+{{- $identities := printf "mine() | author_email(exact-i:%s)" (.email | toJson) }}
+{{- if .privateRepoRoot }}
+{{- $identities = printf "%s | author_email(exact-i:%s)" $identities (.privateEmail | toJson) }}
+{{- end }}
+git-sign-on-push = {{ printf "~signed() & (%s)" $identities | toJson }}
+
+[signing]
+behavior = "drop"
+backend = "ssh"
+key = {{ .gitconfig.signingKey | trimPrefix "key::" | toJson }}
+backends.ssh.allowed-signers = "~/.config/git/allowed_signers"
+{{- if and (eq .chezmoi.os "windows") .gitconfig.windowsSshSignProgram }}
+backends.ssh.program = {{ .gitconfig.windowsSshSignProgram | toJson }}
+{{- else if eq (includeTemplate "jj-wsl-host" .) "true" }}
+backends.ssh.program = {{ joinPath .chezmoi.destDir ".config/jj/wsl-ssh-sign" | toJson }}
+{{- end }}
+
+[working-copy]
+# Normalize CRLF on input without converting LF to CRLF on checkout.
+eol-conversion = "input"
+
+[revset-aliases]
+# PowerShell treats @ as an operator; HEAD avoids quoting.
+HEAD = "@"
+{{- if .privateRepoRoot }}
+{{- $root := .privateRepoRoot }}
+{{- if eq .chezmoi.os "windows" }}
+{{- $command := includeTemplate "jj-windows-repo-root.ps1" $root }}
+{{- $root = output "powershell.exe" "-NoProfile" "-NonInteractive" "-Command" $command | trim }}
+{{- end }}
+
+[[--scope]]
+--when.repositories = [{{ $root | toJson }}]
+[--scope.user]
+email = {{ .privateEmail | toJson }}
+{{- end }}
