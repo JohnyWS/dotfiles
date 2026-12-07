@@ -19,10 +19,10 @@ git-sign-on-push = {{ printf "~signed() & (%s)" $identities | toJson }}
 [signing]
 behavior = "drop"
 backend = "ssh"
-key = {{ .gitconfig.signingKey | trimPrefix "key::" | toJson }}
+key = {{ .signingKey | trimPrefix "key::" | toJson }}
 backends.ssh.allowed-signers = "~/.config/git/allowed_signers"
-{{- if and (eq .chezmoi.os "windows") .gitconfig.windowsSshSignProgram }}
-backends.ssh.program = {{ .gitconfig.windowsSshSignProgram | toJson }}
+{{- if and (eq .chezmoi.os "windows") .windowsSshSignProgram }}
+backends.ssh.program = {{ .windowsSshSignProgram | toJson }}
 {{- else if eq (includeTemplate "jj-wsl-host" .) "true" }}
 backends.ssh.program = {{ joinPath .chezmoi.destDir ".config/jj/wsl-ssh-sign" | toJson }}
 {{- end }}

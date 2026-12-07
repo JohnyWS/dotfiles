@@ -1,15 +1,16 @@
+sourceDir: '{{ .chezmoi.sourceDir }}'
+
 data:
   name: "Johny Woller Skovdal"
 
   email: '{{ promptStringOnce . "email" "Primary email address (used for git, tooling, etc.)" }}'
 
-  gitconfig:
-    signingKey: '{{ promptStringOnce . "signingKey" "Public signing key to use (SSH public key for git signing)" }}'
+  signingKey: '{{ promptStringOnce . "signingKey" "Public signing key to use (SSH public key for git signing)" }}'
 
-    # Windows-native commit signing program (1Password op-ssh-sign). Prompted per
-    # machine; used only by the Windows fragment. WSL signs via the agent socket
-    # (see dot_profile.tmpl) and ignores this. Intent: #commit-signing
-    windowsSshSignProgram: '{{ promptStringOnce . "windowsSshSignProgram" "Windows op-ssh-sign.exe path for git signing (e.g. the WindowsApps shim); leave empty on POSIX-only machines" }}'
+  # Windows-native commit signing program (1Password op-ssh-sign). Prompted per
+  # machine; used only by the Windows fragment. WSL signs via the agent socket
+  # (see dot_profile.tmpl) and ignores this. Intent: #commit-signing
+  windowsSshSignProgram: '{{ promptStringOnce . "windowsSshSignProgram" "Windows op-ssh-sign.exe path for git signing (e.g. the WindowsApps shim); leave empty on POSIX-only machines" }}'
 
   # Context-based identity switching. privateRepoRoot is a directory prefix whose
   # repos use the private identity. What matters: a TRAILING SLASH and FORWARD
