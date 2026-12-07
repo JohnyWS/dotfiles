@@ -3,7 +3,7 @@
 # Scoped to namespaces="git" so the key is trusted only for git commit/tag
 # signing, not all SSH signature namespaces. One key, both identities.
 # Intent: #commit-signing
-{{- $key := .gitconfig.signingKey | trimPrefix "key::" -}}
+{{- $key := .gitconfig.signingKey | trimPrefix "key::" }}
 {{ .email }} namespaces="git" {{ $key }}
 {{- if .privateRepoRoot }}
 {{ .privateEmail }} namespaces="git" {{ $key }}

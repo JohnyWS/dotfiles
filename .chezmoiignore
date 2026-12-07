@@ -9,3 +9,6 @@ intent.md
 intent-log.md
 ai-prompting
 AGENTS.md
+{{- if ne (includeTemplate "jj-wsl-host" .) "true" }}
+.config/jj
+{{- end }}

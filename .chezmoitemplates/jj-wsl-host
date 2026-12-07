@@ -1,0 +1,1 @@
+{{- and (eq .chezmoi.os "linux") (ne (env "WSL_DISTRO_NAME") "") (not (stat "/.dockerenv")) (not (stat "/run/.containerenv")) -}}
